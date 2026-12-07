@@ -11,6 +11,11 @@
 @media(max-width:850px){.hero{gap:22px;padding:32px;min-height:auto}.hero h1{font-size:clamp(42px,6.4vw,62px)}.profile{gap:22px;padding:22px}.support-grid{grid-template-columns:repeat(2,1fr)}.tabs{gap:24px}.calendar-layout{grid-template-columns:.85fr 1.15fr}.builder{grid-template-columns:1fr 1fr}}
 @media(max-width:620px){.wrap{width:calc(100% - 32px)}.mast-inner{min-height:65px;gap:8px}.brand-mark{width:33px;height:33px}.brand b{font-size:16px}.brand small{font-size:9px}.mast-actions{gap:4px}.mast-actions .btn{font-size:11px;padding:8px 10px}.snow-toggle{display:grid;place-items:center;flex:0 0 36px;width:36px;height:36px;min-width:36px;min-height:36px;padding:0;gap:0;border-radius:50%;line-height:1}.snow-toggle #snow-label{display:none}.snow-toggle svg{display:block;width:20px;height:20px;margin:0}.tabs{display:grid;grid-template-columns:repeat(3,1fr);gap:0}.tab{padding:10px 3px;font-size:12px}.tab[aria-selected=true]:after{left:25%;right:25%;height:2px}.page{padding:23px 0 45px}.hero{display:flex;flex-direction:column;padding:26px 22px 24px;gap:24px;border-radius:24px;align-items:stretch}.hero:before{inset:7px;border-radius:18px}.hero-copy{padding:2px}.hero h1{font-size:clamp(39px,10vw,60px);margin-bottom:14px}.hero .subtitle{font-size:16px}.hero .synopsis{font-size:13px}.issue{margin-bottom:14px;font-size:11px}.tags{margin:13px 0 18px}.hero-visual{padding:5px 12px 0}.hero-frame{max-width:315px;transform:rotate(1deg)}.hero-frame .portrait{aspect-ratio:4/4.1}.stamp{width:64px;height:64px;font-size:11px;right:0}.quote-strip{padding:18px 3px;gap:10px;margin-top:18px}.quote-mark{font-size:45px}.quote-next{width:34px;height:34px}.quote-text{font-size:17px}.quote-meta{font-size:10px}.jump-grid{grid-template-columns:1fr;gap:7px;margin-top:20px}.jump{padding:12px 15px}.section-heading{display:block;margin-bottom:19px}.section-heading h2{font-size:30px}.section-heading p{font-size:12px}.world-grid,.split,.route-panel,.profile,.calendar-layout,.builder{grid-template-columns:1fr;gap:14px}.world-item,.panel{padding:17px}.profile{padding:15px}.profile>div:first-child{max-width:365px;margin:auto;width:100%}.profile .portrait{aspect-ratio:4/4.7}.facts{gap:0 12px}.support-grid{gap:8px}.support{padding:7px}.support-body{padding:8px 3px 3px}.support h3{font-size:18px}.support p{font-size:11px}.season-bar{gap:5px}.season-bar button{font-size:17px;padding:10px 5px}.season-bar button small{font-size:10px}.season-art{min-height:180px;padding:20px;display:grid;grid-template-columns:1fr 100px;align-items:center;gap:10px}.season-art h3{font-size:28px}.season-art svg{height:100px}.event{grid-template-columns:60px 1fr;padding:12px;gap:10px}.event time{font-size:21px}.preview-panel{position:static}.builder-form{gap:11px}.footer-inner{align-items:flex-start;flex-direction:column}.block-gap{margin-top:25px}}
 @media(prefers-reduced-motion:reduce){*,*:before,*:after{animation:none!important;scroll-behavior:auto!important;transition:none!important}.snowflake{display:none}.snow-layer.motion-opt-in .snowflake{display:block;animation:flake-trail 1.2s ease-out forwards!important}.snow-layer.motion-opt-in .snowflake.ambient{animation:flake-fall var(--duration,9s) linear forwards!important;animation-delay:var(--delay,0s)!important}}
+
+/* Cursor charm: a short, softly following string of winter crystals. */
+.snow-charm{position:absolute;inset:0;pointer-events:none;opacity:0;transition:opacity .24s ease;z-index:2}.snow-charm.visible{opacity:1}.charm-bead{position:absolute;top:0;left:0;width:var(--bead-size);height:var(--bead-size);color:var(--bead-color);will-change:transform;filter:drop-shadow(0 0 1px #fff);pointer-events:none}.charm-bead svg{display:block;width:100%;height:100%;overflow:visible}.snowflake.burst{z-index:3;color:#648fb3;animation:flake-pop .78s cubic-bezier(.15,.65,.3,1) forwards}.snowflake.burst.spark{color:#a0bcd1}.snowflake.burst.ring{border:1px solid #91aec5;border-radius:50%;color:transparent;animation:snow-ring .55s ease-out forwards;filter:none}@keyframes flake-pop{0%{opacity:0;transform:translate(-50%,-50%) scale(.35)}12%{opacity:1}47%{opacity:.95}100%{opacity:0;transform:translate(calc(-50% + var(--bx)),calc(-50% + var(--by))) rotate(var(--spin)) scale(.45)}}@keyframes snow-ring{0%{opacity:.7;transform:translate(-50%,-50%) scale(.3)}100%{opacity:0;transform:translate(-50%,-50%) scale(3.4)}}
+@media(prefers-reduced-motion:reduce){.snow-charm{display:none}.snow-layer.motion-opt-in .snow-charm{display:block}.snow-layer.motion-opt-in .snowflake.burst{animation:flake-pop .78s cubic-bezier(.15,.65,.3,1) forwards!important}.snow-layer.motion-opt-in .snowflake.burst.ring{animation:snow-ring .55s ease-out forwards!important}}
+
 </style></head>
 <body>
 <svg xmlns="http://www.w3.org/2000/svg" style="position:absolute;width:0;height:0;overflow:hidden" aria-hidden="true"><defs>
@@ -106,25 +111,63 @@ $('#copy').onclick=async()=>{let txt=preview();if(!txt)return;try{if(navigator.c
 const reducedSnow=matchMedia('(prefers-reduced-motion: reduce)');
 let snow=!reducedSnow.matches, lastSnow=-Infinity, snowTimer=null;
 const snowLayer=document.createElement('div');snowLayer.className='snow-layer';snowLayer.setAttribute('aria-hidden','true');document.body.appendChild(snowLayer);
-const snowSVG='<svg viewBox="0 0 32 32" focusable="false" aria-hidden="true"><g stroke="currentColor" stroke-width="1.8" fill="none" stroke-linecap="round"><path d="M16 3v26M5 9.5l22 13M5 22.5l22-13M12 6l4 4 4-4M12 26l4-4 4 4M5 14l5-2v-5M22 25v-5l5-2M5 18l5 2v5M22 7v5l5 2"/></g></svg>';
+const snowSVG='<svg viewBox="0 0 32 32" focusable="false" aria-hidden="true"><use href="#snow"/></svg>';
+const sparkleSVG='<svg viewBox="0 0 32 32" focusable="false" aria-hidden="true"><path fill="currentColor" d="M16 2Q18 14 30 16Q18 18 16 30Q14 18 2 16Q14 14 16 2Z"/></svg>';
+const charm=document.createElement('div');charm.className='snow-charm';snowLayer.appendChild(charm);
+const beads=[{size:19,color:'#638eaf',art:snowSVG},{size:8,color:'#9bb8ce',art:sparkleSVG},{size:15,color:'#789fbd',art:snowSVG},{size:7,color:'#9ebbd0',art:sparkleSVG},{size:11,color:'#85a8c2',art:snowSVG}].map((item,i)=>{
+ const el=document.createElement('span');el.className='charm-bead';el.innerHTML=item.art;el.style.setProperty('--bead-size',item.size+'px');el.style.setProperty('--bead-color',item.color);charm.appendChild(el);return {el,x:0,y:0,size:item.size,i};
+});
+let charmFrame=null,charmActive=false,charmLast=0;const target={x:0,y:0};
+function hideCharm(){charmActive=false;charm.classList.remove('visible');if(charmFrame!==null)cancelAnimationFrame(charmFrame);charmFrame=null;charmLast=0;}
+function drawCharm(now){
+ if(!snow||!charmActive||document.hidden){hideCharm();return;}
+ const dt=charmLast?Math.min(40,now-charmLast):16.7;charmLast=now;
+ beads.forEach((p,i)=>{
+  const prev=i?beads[i-1]:target;
+  const dx=i?(i%2?3:-2):15,dy=i?11:16;
+  const ease=1-Math.pow(i?.79:.62,dt/16.7);
+  p.x+=(prev.x+dx-p.x)*ease;p.y+=(prev.y+dy-p.y)*ease;
+  const sway=Math.sin(now/330-i*.8)*(i?2.5:1.3);
+  p.el.style.transform=`translate3d(${p.x-p.size/2+sway}px,${p.y-p.size/2}px,0) rotate(${Math.sin(now/500-i)*12+i*13}deg)`;
+ });
+ charmFrame=requestAnimationFrame(drawCharm);
+}
+function followCharm(e){
+ if(!snow||document.hidden||e.pointerType!=='mouse')return;
+ target.x=e.clientX;target.y=e.clientY;
+ if(!charmActive){beads.forEach((p,i)=>{p.x=target.x+15;p.y=target.y+16+i*11});charmActive=true;charm.classList.add('visible');charmFrame=requestAnimationFrame(drawCharm);}
+}
+function attachParticle(f,duration){snowLayer.appendChild(f);f.addEventListener('animationend',()=>f.remove(),{once:true});setTimeout(()=>f.remove(),Math.max(0,duration)*1000+400);}
 function addSnow(x,y,ambient=false,seed=false){
- if(!snow||document.hidden||snowLayer.childElementCount>=38)return;
+ if(!snow||document.hidden||snowLayer.childElementCount>=42)return;
  const f=document.createElement('span');f.className='snowflake'+(ambient?' ambient':'');f.innerHTML=snowSVG;
  const duration=ambient?7+Math.random()*5:1.2;
  const delay=ambient&&seed?-Math.random()*duration*.65:0;
  f.style.left=x+'px';f.style.top=y+'px';f.style.setProperty('--size',(ambient?9+Math.random()*9:14+Math.random()*9)+'px');f.style.setProperty('--dx',(Math.random()*(ambient?90:44)-(ambient?45:22))+'px');f.style.setProperty('--duration',duration+'s');f.style.setProperty('--delay',delay+'s');f.style.setProperty('--fall',(window.innerHeight+36-y)+'px');
- snowLayer.appendChild(f);f.addEventListener('animationend',()=>f.remove(),{once:true});setTimeout(()=>f.remove(),(duration+delay)*1000+400);
+ attachParticle(f,duration+delay);
+}
+function burstSnow(x,y){
+ if(!snow||document.hidden)return;
+ // Keep the burst responsive even if several clicks occur in quick succession.
+ const old=[...snowLayer.querySelectorAll('.burst')];while(old.length>36)old.shift().remove();
+ const ring=document.createElement('span');ring.className='snowflake burst ring';ring.style.left=x+'px';ring.style.top=y+'px';ring.style.setProperty('--size','24px');attachParticle(ring,.55);
+ for(let i=0;i<10;i++){
+  const f=document.createElement('span'),spark=i%3===1;f.className='snowflake burst'+(spark?' spark':'');f.innerHTML=spark?sparkleSVG:snowSVG;
+  const angle=i*Math.PI*2/10+(Math.random()-.5)*.24,dist=30+Math.random()*36;
+  f.style.left=x+'px';f.style.top=y+'px';f.style.setProperty('--size',(spark?7+Math.random()*4:13+Math.random()*9)+'px');f.style.setProperty('--bx',Math.cos(angle)*dist+'px');f.style.setProperty('--by',Math.sin(angle)*dist+'px');f.style.setProperty('--spin',(Math.random()*160-80)+'deg');attachParticle(f,.78);
+ }
 }
 function ambientSnow(seed=false){addSnow(8+Math.random()*Math.max(1,window.innerWidth-24),-20,true,seed)}
-function stopSnow(){clearInterval(snowTimer);snowTimer=null;snowLayer.replaceChildren()}
+function stopSnow(){clearInterval(snowTimer);snowTimer=null;hideCharm();snowLayer.querySelectorAll('.snowflake').forEach(f=>f.remove());}
 function snowState(){
  const b=$('#snow-toggle');b.setAttribute('aria-pressed',String(snow));b.title=snow?'눈송이 끄기':'눈송이 켜기';$('#snow-label').textContent=snow?'눈송이 켜짐':'눈송이 꺼짐';
  stopSnow();if(snow&&!document.hidden){for(let i=0;i<12;i++)ambientSnow(true);snowTimer=setInterval(()=>ambientSnow(),window.innerWidth<620?850:570)}
 }
 $('#snow-toggle').onclick=()=>{snow=!snow;snowLayer.classList.toggle('motion-opt-in',snow&&reducedSnow.matches);snowState()};
 function trailSnow(e){if(!snow||performance.now()-lastSnow<85)return;lastSnow=performance.now();addSnow(e.clientX,e.clientY)}
-document.addEventListener('pointermove',e=>{if(e.pointerType==='mouse'||e.pointerType==='pen'||(e.pointerType==='touch'&&e.buttons))trailSnow(e)},{passive:true});
-document.addEventListener('pointerdown',e=>{if(e.pointerType!=='mouse')trailSnow(e)},{passive:true});
+document.addEventListener('pointermove',e=>{if(e.pointerType==='mouse'){followCharm(e);trailSnow(e)}else if(e.pointerType==='pen'||(e.pointerType==='touch'&&e.buttons)){trailSnow(e)}},{passive:true});
+document.addEventListener('pointerdown',e=>{if(e.isPrimary===false||e.button!==0||e.target.closest('#snow-toggle'))return;burstSnow(e.clientX,e.clientY)},{passive:true});
+document.documentElement.addEventListener('pointerleave',hideCharm,{passive:true});window.addEventListener('blur',hideCharm);
 document.addEventListener('visibilitychange',snowState);
 if(reducedSnow.addEventListener)reducedSnow.addEventListener('change',e=>{snow=!e.matches;snowLayer.classList.remove('motion-opt-in');snowState()});
 snowState();
