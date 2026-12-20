@@ -16,7 +16,7 @@
 .snow-charm{position:absolute;inset:0;pointer-events:none;opacity:0;transition:opacity .24s ease;z-index:2}.snow-charm.visible{opacity:1}.charm-bead{position:absolute;top:0;left:0;width:var(--bead-size);height:var(--bead-size);color:var(--bead-color);will-change:transform;filter:drop-shadow(0 0 1px #fff);pointer-events:none}.charm-bead svg{display:block;width:100%;height:100%;overflow:visible}.snowflake.burst{z-index:3;color:#648fb3;animation:flake-pop .78s cubic-bezier(.15,.65,.3,1) forwards}.snowflake.burst.spark{color:#a0bcd1}.snowflake.burst.ring{border:1px solid #91aec5;border-radius:50%;color:transparent;animation:snow-ring .55s ease-out forwards;filter:none}@keyframes flake-pop{0%{opacity:0;transform:translate(-50%,-50%) scale(.35)}12%{opacity:1}47%{opacity:.95}100%{opacity:0;transform:translate(calc(-50% + var(--bx)),calc(-50% + var(--by))) rotate(var(--spin)) scale(.45)}}@keyframes snow-ring{0%{opacity:.7;transform:translate(-50%,-50%) scale(.3)}100%{opacity:0;transform:translate(-50%,-50%) scale(3.4)}}
 @media(prefers-reduced-motion:reduce){.snow-charm{display:none}.snow-layer.motion-opt-in .snow-charm{display:block}.snow-layer.motion-opt-in .snowflake.burst{animation:flake-pop .78s cubic-bezier(.15,.65,.3,1) forwards!important}.snow-layer.motion-opt-in .snowflake.burst.ring{animation:snow-ring .55s ease-out forwards!important}}
 
-</style></head>
+.field .lab{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:5px}.field .lab label{margin-bottom:0}.frnd{flex:none;border:1px solid var(--line);background:var(--white);color:var(--navy);border-radius:999px;padding:2px 10px;font-size:11px;font-weight:600;line-height:1.6;cursor:pointer;transition:background .18s,border-color .18s}.frnd:hover,.frnd:focus-visible{background:var(--blue);border-color:var(--accent)}.field.flash input,.field.flash textarea{border-color:var(--navy);box-shadow:0 0 0 3px #b1c8dc66}</style></head>
 <body>
 <svg xmlns="http://www.w3.org/2000/svg" style="position:absolute;width:0;height:0;overflow:hidden" aria-hidden="true"><defs>
 <symbol id="snow" viewBox="0 0 32 32"><g stroke="currentColor" stroke-width="1.6" fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M16 16V3M12 6l4 4 4-4" transform="rotate(0 16 16)"/><path d="M16 16V3M12 6l4 4 4-4" transform="rotate(60 16 16)"/><path d="M16 16V3M12 6l4 4 4-4" transform="rotate(120 16 16)"/><path d="M16 16V3M12 6l4 4 4-4" transform="rotate(180 16 16)"/><path d="M16 16V3M12 6l4 4 4-4" transform="rotate(240 16 16)"/><path d="M16 16V3M12 6l4 4 4-4" transform="rotate(300 16 16)"/></g></symbol>
@@ -119,23 +119,44 @@ past:['도시의 약제사 길드를 떠나 경계의 숲에 정착함.','가문
 secret:['다락에 금지된 마도서를 숨겨 둠.','희귀 치유 마법의 계승자임.','마을에서 쓰는 이름은 가명임.','사실 겁이 많아 천둥이 치는 밤엔 잠을 못 잠.','오래전 떠나온 가족에게 편지를 써 두고 아직 부치지 못함.','요리를 전혀 못 해서 약초 차와 빵으로 버팀.'],
 skills:['꿀차, 별자리 기록','약초 건조, 향초 만들기','뜨개질, 오래된 책 수집','결계 마법, 정원 가꾸기','물약 조합, 새 관찰','잼 만들기, 낡은 물건 고치기'],
 nick:['눈송이','백설기','털뭉치','솜사탕','찹쌀이','함박이','구름이','설탕이']};
-let witchRolled=false,witchTouched=new Set(),witchBusy=false;
+let witchRolled=false,witchTouched=new Set(),witchAuto=new Set(),witchBusy=false;
 const rndBtn=document.querySelector('[data-preset="random"]');
-function resetRoll(){witchRolled=false;witchTouched=new Set();rndBtn.textContent='랜덤 생성'}
-['input','change'].forEach(ev=>$('#persona-form').addEventListener(ev,e=>{if(witchRolled&&!witchBusy&&e.target.id&&e.target.id.startsWith('p-'))witchTouched.add(e.target.id.slice(2))}));
-function rollWitch(){
- const again=witchRolled;
- if(!again&&['name','appearance','personality','past','secret','skills'].some(k=>getField(k).value.trim())&&!confirm('작성한 내용을 랜덤으로 뽑은 인물로 바꾸시겠습니까?'))return;
- const cur=getField('gender').value;
- const g=witchTouched.has('gender')&&W.name[cur]?cur:choose(['여성','남성']);
+function resetRoll(){witchRolled=false;witchTouched=new Set();witchAuto=new Set();rndBtn.textContent='랜덤 생성'}
+['input','change'].forEach(ev=>$('#persona-form').addEventListener(ev,e=>{if(witchBusy||!e.target.id||!e.target.id.startsWith('p-'))return;const k=e.target.id.slice(2);witchAuto.delete(k);if(witchRolled)witchTouched.add(k)}));
+function genWitch(g){
  const h=g==='남성'?168+Math.floor(Math.random()*18):153+Math.floor(Math.random()*18);
- const v={name:choose(W.name[g]),gender:witchTouched.has('gender')?cur:g,age:(21+Math.floor(Math.random()*10))+'세',
+ return {name:choose(W.name[g]),gender:g,age:(21+Math.floor(Math.random()*10))+'세',
   appearance:`${choose(W.hair[g])}, ${choose(W.eye)}, ${choose(W.mark)}, ${h}cm. ${choose(W.wear)}.`,
   personality:choose(W.pers),past:choose(W.past),secret:choose(W.secret),skills:choose(W.skills),raven:'오닉스',nickname:choose(W.nick)};
+}
+/* 칸 하나만 랜덤: 지금 성별에 맞춰 그 칸만 새로 뽑습니다. (성별이 비었거나 기타면 이름·외형은 무작위 성별로) */
+const ONE={name:'이름',age:'나이',appearance:'외형',personality:'성격·말투',past:'과거·사연',secret:'비밀',skills:'특기·취향',nickname:'고양이 시절 애칭'};
+function rollOne(k){
+ const cur=getField('gender').value,g=W.name[cur]?cur:choose(['여성','남성']);
+ let v,guard=0;do{v=genWitch(g)[k]}while(v===getField(k).value&&++guard<8);
+ witchBusy=true;getField(k).value=v;witchBusy=false;
+ if(witchRolled)witchTouched.add(k);else witchAuto.add(k);
+ const f=getField(k).closest('.field');f.classList.remove('flash');void f.offsetWidth;f.classList.add('flash');setTimeout(()=>f.classList.remove('flash'),900);
+ preview();toast(`「${ONE[k]}」만 새로 뽑았습니다.`);
+}
+Object.keys(ONE).forEach(k=>{
+ const lab=document.querySelector(`label[for="p-${k}"]`);if(!lab)return;
+ const row=document.createElement('div');row.className='lab';lab.before(row);row.append(lab);
+ const b=document.createElement('button');b.type='button';b.className='frnd';b.textContent='랜덤';b.setAttribute('aria-label',`${ONE[k]} 칸만 랜덤으로 뽑기`);
+ b.addEventListener('click',()=>rollOne(k));row.append(b);
+});
+function rollWitch(){
+ const again=witchRolled;
+ if(!again&&['name','appearance','personality','past','secret','skills'].some(k=>getField(k).value.trim()&&!witchAuto.has(k))&&!confirm('작성한 내용을 랜덤으로 뽑은 인물로 바꾸시겠습니까?'))return;
+ if(!again)witchTouched=new Set(witchAuto);witchAuto=new Set(); // 칸별로 따로 뽑아 둔 칸은 그대로 둡니다.
+ const cur=getField('gender').value;
+ // 성별을 고쳤거나, 성별에 맞춰 뽑힌 이름·외형을 남겨 두는 경우엔 지금 성별을 유지합니다.
+ const g=['gender','name','appearance'].some(k=>witchTouched.has(k))&&W.name[cur]?cur:choose(['여성','남성']);
+ const v=genWitch(g);if(witchTouched.has('gender'))v.gender=cur;
  witchBusy=true;fieldDefs.forEach(([k])=>{if(!witchTouched.has(k))getField(k).value=v[k]||''});witchBusy=false;preview();
  witchRolled=true;rndBtn.textContent='다시 뽑기';
  const kept=witchTouched.size;
- toast(!again?'새 마녀의 기록을 뽑았습니다. 한 번 더 누르면 다시 뽑습니다.':kept?`직접 고친 칸 ${kept}개는 그대로 두고 나머지를 다시 뽑았습니다.`:'새 마녀의 기록으로 다시 뽑았습니다.');
+ toast(!again?(kept?`따로 뽑은 칸 ${kept}개는 그대로 두고 새 마녀의 기록을 뽑았습니다.`:'새 마녀의 기록을 뽑았습니다. 한 번 더 누르면 다시 뽑습니다.'):kept?`직접 고치거나 따로 뽑은 칸 ${kept}개는 그대로 두고 나머지를 다시 뽑았습니다.`:'새 마녀의 기록으로 다시 뽑았습니다.');
 }
 $$('[data-preset]').forEach(b=>b.onclick=()=>{let key=b.dataset.preset;if(key!=='random')resetRoll();if(key==='clear'){applyPreset({raven:'오닉스'});toast('기록을 비웠습니다.')}else if(key==='random'){rollWitch()}else{applyPreset(presets[key]);toast('추천 페르소나를 불러왔습니다.')}});applyPreset({raven:'오닉스'});
 $('#copy').onclick=async()=>{let txt=preview();if(!txt)return;try{if(navigator.clipboard&&window.isSecureContext){await navigator.clipboard.writeText(txt)}else{let t=document.createElement('textarea');t.value=txt;t.style.position='fixed';t.style.opacity='0';document.body.append(t);t.select();let ok=document.execCommand('copy');t.remove();if(!ok)throw Error('copy')}toast('페르소나를 복사했습니다.')}catch(e){const range=document.createRange();range.selectNodeContents($('#persona-output'));window.getSelection().removeAllRanges();window.getSelection().addRange(range);toast('복사가 제한되어 있습니다. 선택된 내용을 직접 복사해 주세요.')}};
